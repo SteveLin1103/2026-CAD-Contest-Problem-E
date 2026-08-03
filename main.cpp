@@ -936,6 +936,10 @@ struct PlacementStrategyConfig {
     double connectivity_weight = 1.0;
     double center_weight = 0.0;
     double compact_weight = 1.0;
+    // 0: macros first, then demand/area (legacy); 1: global demand high-to-low;
+    // 2: global demand low-to-high.  Different greedy orders create different
+    // channel topologies even when all scoring weights are unchanged.
+    int placement_order_mode = 0;
 
     // Step-20: optional bottleneck guide. Values are normalized to [0,1];
     // blocks that dominated overflow channels get extra clearance.
@@ -1017,6 +1021,12 @@ static FullPlacementResult placeAllBlocksAfterEdgesWithStrategy(const InputData 
     }
 
     sort(innerIdx.begin(), innerIdx.end(), [&](int a, int b) {
+        if (cfg.placement_order_mode == 1 && fabs(demand[a] - demand[b]) > EPS) {
+            return demand[a] > demand[b];
+        }
+        if (cfg.placement_order_mode == 2 && fabs(demand[a] - demand[b]) > EPS) {
+            return demand[a] < demand[b];
+        }
         bool am = d.blocks[a].type == "MACRO";
         bool bm = d.blocks[b].type == "MACRO";
         if (am != bm) return am > bm;
@@ -1582,6 +1592,41 @@ static double simpleChannelCapacity(const ChannelRect &ch) {
     return max(EPS, 25.0 * min(ch.width, ch.height));
 }
 
+struct DirectionalChannelLoads {
+    vector<long long> horizontal;
+    vector<long long> vertical;
+};
+
+static DirectionalChannelLoads computeDirectionalChannelLoads(const ChannelGenerationResult &cr,
+                                                               const RoutingGenerationResult &rr) {
+    DirectionalChannelLoads loads;
+    loads.horizontal.assign(cr.channels.size(), 0);
+    loads.vertical.assign(cr.channels.size(), 0);
+    unordered_map<string, int> channelIndex;
+    for (int i = 0; i < static_cast<int>(cr.channels.size()); ++i) {
+        channelIndex[cr.channels[i].name] = i;
+    }
+
+    for (const RoutePattern &rp : rr.routes) {
+        if (!rp.routed) continue;
+        // Intermediate rectangles are encoded as adjacent entry/exit pairs.
+        for (size_t i = 1; i + 1 < rp.steps.size(); i += 2) {
+            if (rp.steps[i].rect_name != rp.steps[i + 1].rect_name) continue;
+            auto it = channelIndex.find(rp.steps[i].rect_name);
+            if (it == channelIndex.end()) continue;
+            int e1 = rp.steps[i].edge;
+            int e2 = rp.steps[i + 1].edge;
+            bool usesHorizontal = (e1 == 1 || e1 == 3 || e2 == 1 || e2 == 3);
+            bool usesVertical = (e1 == 2 || e1 == 4 || e2 == 2 || e2 == 4);
+            // A turn consumes tracks in both directions. Straight traversals consume
+            // only the direction perpendicular to the applicable channel width.
+            if (usesHorizontal) loads.horizontal[it->second] += rp.nets;
+            if (usesVertical) loads.vertical[it->second] += rp.nets;
+        }
+    }
+    return loads;
+}
+
 static double loadPenaltyForEnteringChannel(const ChannelGenerationResult &cr,
                                             const vector<long long> &currentLoads,
                                             int channelNode,
@@ -1775,6 +1820,98 @@ static bool dijkstraLoadAwareRouteOneWithSoftFeedthrough(const InputData &d,
     }
     vector<int> rev;
     for (int cur = target; cur != -1; cur = parent[cur]) rev.push_back(cur);
+    reverse(rev.begin(), rev.end());
+    outNodes = rev;
+    return true;
+}
+
+static double directionalTraversalPenalty(const ChannelGenerationResult &cr,
+                                          const DirectionalChannelLoads &loads,
+                                          int channelIndex,
+                                          int entryEdge,
+                                          int exitEdge,
+                                          int nets) {
+    if (channelIndex < 0 || channelIndex >= static_cast<int>(cr.channels.size())) return 0.0;
+    bool horizontal = entryEdge == 1 || entryEdge == 3 || exitEdge == 1 || exitEdge == 3;
+    bool vertical = entryEdge == 2 || entryEdge == 4 || exitEdge == 2 || exitEdge == 4;
+    double penalty = 0.0;
+    auto addPenalty = [&](double before, double capacity) {
+        capacity = max(EPS, capacity);
+        double after = before + nets;
+        double util = after / capacity;
+        double overflow = max(0.0, after - capacity) / capacity;
+        penalty += 20.0 * util * util + 1600.0 * overflow * overflow;
+    };
+    if (horizontal) addPenalty(loads.horizontal[channelIndex], 25.0 * cr.channels[channelIndex].height);
+    if (vertical) addPenalty(loads.vertical[channelIndex], 25.0 * cr.channels[channelIndex].width);
+    return penalty;
+}
+
+static bool dijkstraDirectionalRouteOneWithSoftFeedthrough(const InputData &d,
+                                                            const FullPlacementResult &pr,
+                                                            const ChannelGenerationResult &cr,
+                                                            const vector<vector<RoutingAdjEdge>> &graph,
+                                                            const DirectionalChannelLoads &loads,
+                                                            const vector<long long> &currentFtLoads,
+                                                            int source,
+                                                            int target,
+                                                            int nets,
+                                                            bool respectPortEdges,
+                                                            vector<int> &outNodes,
+                                                            string &failReason) {
+    int nBlocks = static_cast<int>(d.blocks.size());
+    int nNodes = nBlocks + static_cast<int>(cr.channels.size());
+    const double INF = 1e100;
+    int stateCount = nNodes * 5;
+    vector<double> dist(stateCount, INF);
+    vector<int> parent(stateCount, -1);
+    auto stateId = [](int node, int entryEdge) { return node * 5 + entryEdge; };
+    using State = pair<double, int>;
+    priority_queue<State, vector<State>, greater<State>> pq;
+    int start = stateId(source, 0);
+    dist[start] = 0.0;
+    pq.push({0.0, start});
+    int goal = -1;
+
+    while (!pq.empty()) {
+        State cur = pq.top(); pq.pop();
+        double du = cur.first;
+        int sid = cur.second;
+        if (du > dist[sid] + EPS) continue;
+        int u = sid / 5;
+        int entryEdge = sid % 5;
+        if (u == target) { goal = sid; break; }
+        for (const RoutingAdjEdge &e : graph[u]) {
+            int v = e.to;
+            bool vIsBlock = !isChannelNode(v, nBlocks);
+            if (vIsBlock && v != target && !isIntermediateSoftBlockAllowed(d, v, source, target)) continue;
+            if (respectPortEdges) {
+                if (u == source && !edgeAllowedByPortConstraint(d.blocks[source], e.edge_from)) continue;
+                if (v == target && !edgeAllowedByPortConstraint(d.blocks[target], e.edge_to)) continue;
+            }
+            double stepCost = 1.0;
+            if (isChannelNode(u, nBlocks) && entryEdge != 0) {
+                stepCost += directionalTraversalPenalty(cr, loads, u - nBlocks, entryEdge, e.edge_from, nets);
+            }
+            if (vIsBlock && isIntermediateSoftBlockAllowed(d, v, source, target)) {
+                stepCost += softFeedthroughPenaltyForEnteringBlock(d, pr, currentFtLoads, v, nets);
+            }
+            int nextEntry = isChannelNode(v, nBlocks) ? e.edge_to : 0;
+            int ns = stateId(v, nextEntry);
+            stepCost += 1e-6 * static_cast<double>(v + 1);
+            if (du + stepCost + EPS < dist[ns]) {
+                dist[ns] = du + stepCost;
+                parent[ns] = sid;
+                pq.push({dist[ns], ns});
+            }
+        }
+    }
+    if (goal < 0) {
+        failReason = respectPortEdges ? "no directional path with current PORT EDGE constraints" : "no directional path after relaxing PORT EDGE constraints";
+        return false;
+    }
+    vector<int> rev;
+    for (int cur = goal; cur != -1; cur = parent[cur]) rev.push_back(cur / 5);
     reverse(rev.begin(), rev.end());
     outNodes = rev;
     return true;
@@ -2048,9 +2185,13 @@ static RoutingQualitySummary summarizeRoutingQuality(const ChannelGenerationResu
     RoutingQualitySummary q;
     q.total_wirelength = rr.total_estimated_wirelength;
     q.unrouted_count = rr.unrouted_count;
+    DirectionalChannelLoads loads = computeDirectionalChannelLoads(cr, rr);
     for (size_t i = 0; i < cr.channels.size(); ++i) {
-        double load = (i < rr.channel_loads.size()) ? static_cast<double>(rr.channel_loads[i]) : 0.0;
-        double overflow = max(0.0, load - simpleChannelCapacity(cr.channels[i]));
+        double horizontalCapacity = 25.0 * cr.channels[i].height;
+        double verticalCapacity = 25.0 * cr.channels[i].width;
+        double horizontalOverflow = max(0.0, static_cast<double>(loads.horizontal[i]) - horizontalCapacity);
+        double verticalOverflow = max(0.0, static_cast<double>(loads.vertical[i]) - verticalCapacity);
+        double overflow = horizontalOverflow + verticalOverflow;
         if (overflow > EPS) {
             q.overflow_count++;
             q.total_overflow += overflow;
@@ -2747,6 +2888,104 @@ static RoutingGenerationResult routeAllConnectionsSplitCapacityConstrainedSoftFe
         " max_parts=" + to_string(maxPartsPerConnection));
 }
 
+static RoutingGenerationResult routeConnectionJobsDirectional(const InputData &d,
+                                                               const FullPlacementResult &pr,
+                                                               const ChannelGenerationResult &cr,
+                                                               const vector<Connection> &jobs,
+                                                               const string &modeLabel) {
+    RoutingGenerationResult rr;
+    rr.channel_loads.assign(cr.channels.size(), 0);
+    rr.soft_ft_loads.assign(d.blocks.size(), 0);
+    DirectionalChannelLoads loads;
+    loads.horizontal.assign(cr.channels.size(), 0);
+    loads.vertical.assign(cr.channels.size(), 0);
+    vector<vector<RoutingAdjEdge>> graph = buildRoutingGraph(d, pr, cr);
+    vector<int> order(jobs.size());
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](int a, int b) {
+        if (jobs[a].nets != jobs[b].nets) return jobs[a].nets > jobs[b].nets;
+        if (jobs[a].from != jobs[b].from) return jobs[a].from < jobs[b].from;
+        if (jobs[a].to != jobs[b].to) return jobs[a].to < jobs[b].to;
+        return a < b;
+    });
+    int nBlocks = static_cast<int>(d.blocks.size());
+
+    for (int ji : order) {
+        const Connection &conn = jobs[ji];
+        RoutePattern rp;
+        rp.from = conn.from; rp.to = conn.to; rp.nets = conn.nets;
+        vector<int> nodes;
+        string reason;
+        bool ok = false;
+        if (conn.from == conn.to) {
+            ok = makeSelfRouteViaLeastLoadedAdjacentChannel(d, cr, graph, rr.channel_loads,
+                                                            conn.from, conn.nets, true, nodes, reason);
+        } else {
+            ok = dijkstraDirectionalRouteOneWithSoftFeedthrough(d, pr, cr, graph, loads, rr.soft_ft_loads,
+                                                                conn.from, conn.to, conn.nets, true, nodes, reason);
+        }
+        if (!ok) {
+            string strictReason = reason;
+            if (conn.from == conn.to) {
+                ok = makeSelfRouteViaLeastLoadedAdjacentChannel(d, cr, graph, rr.channel_loads,
+                                                                conn.from, conn.nets, false, nodes, reason);
+            } else {
+                ok = dijkstraDirectionalRouteOneWithSoftFeedthrough(d, pr, cr, graph, loads, rr.soft_ft_loads,
+                                                                    conn.from, conn.to, conn.nets, false, nodes, reason);
+            }
+            if (ok) {
+                rp.used_port_relaxation = true;
+                rr.port_relaxed_count++;
+                rr.warnings.push_back(d.blocks[conn.from].name + " -> " + d.blocks[conn.to].name +
+                                      " required PORT EDGE relaxation. Strict failure reason: " + strictReason);
+            }
+        }
+        if (!ok) {
+            rp.fail_reason = reason;
+            rr.unrouted_count++; rr.unrouted_nets += conn.nets;
+            rr.errors.push_back("Unrouted directional job " + d.blocks[conn.from].name + " -> " +
+                                d.blocks[conn.to].name + " nets=" + to_string(conn.nets) + ": " + reason);
+            rr.routes.push_back(rp);
+            continue;
+        }
+        rp.routed = true;
+        rp.nodes = nodes;
+        rp.estimated_wirelength = estimateRouteWirelengthAndSteps(d, cr, graph, nodes, conn.nets, rp.steps);
+        rr.routed_count++; rr.routed_nets += conn.nets;
+        rr.total_estimated_wirelength += rp.estimated_wirelength;
+        for (size_t ni = 1; ni + 1 < nodes.size(); ++ni) {
+            int node = nodes[ni];
+            if (isChannelNode(node, nBlocks)) {
+                int chIdx = node - nBlocks;
+                rr.channel_loads[chIdx] += conn.nets;
+                const RoutingAdjEdge *in = findGraphEdge(graph, node, nodes[ni - 1]);
+                const RoutingAdjEdge *out = findGraphEdge(graph, node, nodes[ni + 1]);
+                if (in && out) {
+                    int e1 = in->edge_from, e2 = out->edge_from;
+                    if (e1 == 1 || e1 == 3 || e2 == 1 || e2 == 3) loads.horizontal[chIdx] += conn.nets;
+                    if (e1 == 2 || e1 == 4 || e2 == 2 || e2 == 4) loads.vertical[chIdx] += conn.nets;
+                }
+            } else if (node >= 0 && node < nBlocks && d.blocks[node].type == "SOFT") {
+                rr.soft_ft_loads[node] += conn.nets;
+            }
+        }
+        rr.routes.push_back(rp);
+    }
+    rr.warnings.insert(rr.warnings.begin(), modeLabel + ": " + splitJobSummary(d, jobs));
+    return rr;
+}
+
+static RoutingGenerationResult routeAllConnectionsSplitDirectional(const InputData &d,
+                                                                   const FullPlacementResult &pr,
+                                                                   const ChannelGenerationResult &cr,
+                                                                   int targetChunk,
+                                                                   int minSplitNets,
+                                                                   int maxParts) {
+    vector<Connection> jobs = splitConnectionsByTargetChunk(d, targetChunk, minSplitNets, maxParts);
+    return routeConnectionJobsDirectional(d, pr, cr, jobs,
+        "DIRECTIONAL_SPLIT target_chunk=" + to_string(targetChunk) + " max_parts=" + to_string(maxParts));
+}
+
 static RoutingGenerationResult routeAllConnectionsHybridLoadAwareChannelOnly(const InputData &d,
                                                                              const FullPlacementResult &pr,
                                                                              const ChannelGenerationResult &cr) {
@@ -2769,6 +3008,15 @@ static RoutingGenerationResult routeAllConnectionsHybridLoadAwareChannelOnly(con
 
     RoutingGenerationResult capSoftFt = routeAllConnectionsCapacityConstrainedSoftFeedthroughNoSplit(d, pr, cr);
     candidates.push_back({"CAPACITY_CONSTRAINED_SOFT_FT_NO_SPLIT", capSoftFt});
+
+    candidates.push_back({"DIRECTIONAL_NO_SPLIT",
+                          routeConnectionJobsDirectional(d, pr, cr, d.connections, "DIRECTIONAL_NO_SPLIT")});
+    candidates.push_back({"DIRECTIONAL_SPLIT_250",
+                          routeAllConnectionsSplitDirectional(d, pr, cr, 250, 400, 40)});
+    candidates.push_back({"DIRECTIONAL_SPLIT_100",
+                          routeAllConnectionsSplitDirectional(d, pr, cr, 100, 120, 120)});
+    candidates.push_back({"DIRECTIONAL_SPLIT_50",
+                          routeAllConnectionsSplitDirectional(d, pr, cr, 50, 60, 240)});
 
     // Try several split granularities. Smaller chunks give the router more freedom to distribute
     // traffic, but too many chunks can increase wirelength and output size. The selector below keeps
@@ -2851,6 +3099,10 @@ struct ChannelOverflowDetail {
     double height = 0.0;
     long long load = 0;
     double capacity = 0.0;
+    long long horizontal_load = 0;
+    long long vertical_load = 0;
+    double horizontal_capacity = 0.0;
+    double vertical_capacity = 0.0;
     double overflow = 0.0;
     double utilization = 0.0;
     int path_count = 0;
@@ -2892,6 +3144,7 @@ static vector<ChannelOverflowDetail> buildDetailedChannelOverflowReport(const In
                                                                          const RoutingGenerationResult &rr) {
     vector<ChannelOverflowDetail> report;
     int blockCount = static_cast<int>(d.blocks.size());
+    DirectionalChannelLoads directionalLoads = computeDirectionalChannelLoads(cr, rr);
     report.reserve(cr.channels.size());
 
     for (size_t i = 0; i < cr.channels.size(); ++i) {
@@ -2902,13 +3155,25 @@ static vector<ChannelOverflowDetail> buildDetailedChannelOverflowReport(const In
         info.ly = ch.ly;
         info.width = ch.width;
         info.height = ch.height;
-        info.load = (i < rr.channel_loads.size()) ? rr.channel_loads[i] : 0;
-        // Baseline/simple capacity model used by this self-checker:
-        // 25 nets / um times the smaller channel dimension.
-        // This is intentionally conservative and is not yet the final official density model.
-        info.capacity = 25.0 * min(ch.width, ch.height);
-        info.overflow = max(0.0, static_cast<double>(info.load) - info.capacity);
-        info.utilization = (info.capacity > EPS) ? static_cast<double>(info.load) / info.capacity : 0.0;
+        info.horizontal_load = directionalLoads.horizontal[i];
+        info.vertical_load = directionalLoads.vertical[i];
+        info.horizontal_capacity = 25.0 * ch.height;
+        info.vertical_capacity = 25.0 * ch.width;
+        double horizontalOverflow = max(0.0, static_cast<double>(info.horizontal_load) - info.horizontal_capacity);
+        double verticalOverflow = max(0.0, static_cast<double>(info.vertical_load) - info.vertical_capacity);
+        info.overflow = horizontalOverflow + verticalOverflow;
+        double horizontalUtil = static_cast<double>(info.horizontal_load) / max(EPS, info.horizontal_capacity);
+        double verticalUtil = static_cast<double>(info.vertical_load) / max(EPS, info.vertical_capacity);
+        info.utilization = max(horizontalUtil, verticalUtil);
+        // Preserve the compact legacy columns as the worst directional load and
+        // its matching capacity; detailed columns are printed below as well.
+        if (horizontalUtil >= verticalUtil) {
+            info.load = info.horizontal_load;
+            info.capacity = info.horizontal_capacity;
+        } else {
+            info.load = info.vertical_load;
+            info.capacity = info.vertical_capacity;
+        }
 
         int channelNodeId = blockCount + static_cast<int>(i);
         for (const RoutePattern &rp : rr.routes) {
@@ -3647,7 +3912,8 @@ static CfgValidationResult validateGeneratedCfgFile(const string &cfgPath, const
 
     map<string, int> routedPairCount;
     map<string, long long> routedPairNetSum;
-    map<string, long long> channelLoads;
+    map<string, long long> channelHorizontalLoads;
+    map<string, long long> channelVerticalLoads;
     map<string, long long> softFtLoads;
 
     for (const CfgPathRecord &path : p.paths) {
@@ -3725,19 +3991,27 @@ static CfgValidationResult validateGeneratedCfgFile(const string &cfgPath, const
                         vr.routing_errors.push_back("Line " + to_string(path.line_no) + ": paired intermediate rectangle is neither CHANNEL nor SOFT feedthrough block: " + midName);
                     }
                 }
+                if (rectKind.count(midName) && rectKind[midName] == "CHANNEL") {
+                    int e1 = path.steps[i].edge;
+                    int e2 = path.steps[i + 1].edge;
+                    if (e1 == 1 || e1 == 3 || e2 == 1 || e2 == 3) {
+                        channelHorizontalLoads[midName] += path.nets;
+                    }
+                    if (e1 == 2 || e1 == 4 || e2 == 2 || e2 == 4) {
+                        channelVerticalLoads[midName] += path.nets;
+                    }
+                }
                 if (path.steps[i].edge == path.steps[i + 1].edge) {
                     vr.warnings.push_back("Line " + to_string(path.line_no) + ": intermediate rectangle enters and exits on the same edge: " + midName + "; accepted but marked as a routing-quality warning.");
                 }
             }
         }
 
-        map<string, bool> touchedChannels;
         map<string, int> touchedSoftFtCount;
         for (size_t i = 1; i + 1 < path.steps.size(); ++i) {
             const string &nm = path.steps[i].rect_name;
             if (!rectKind.count(nm)) continue;
             if (rectKind[nm] == "CHANNEL") {
-                touchedChannels[nm] = true;
             } else {
                 bool okSoftFt = false;
                 if (rectKind[nm] == "BLOCK" && rectBlockIndex.count(nm)) {
@@ -3751,7 +4025,6 @@ static CfgValidationResult validateGeneratedCfgFile(const string &cfgPath, const
                 }
             }
         }
-        for (const auto &kv : touchedChannels) channelLoads[kv.first] += path.nets;
         for (const auto &kv : touchedSoftFtCount) {
             int occurrences = max(1, kv.second / 2);
             softFtLoads[kv.first] += static_cast<long long>(path.nets) * occurrences;
@@ -3802,12 +4075,18 @@ static CfgValidationResult validateGeneratedCfgFile(const string &cfgPath, const
     }
 
     for (const CfgChannelRecord &c : p.channels) {
-        long long load = channelLoads[c.name];
-        double capacity = 25.0 * min(c.width, c.height);
-        if (load > capacity + EPS) {
+        long long horizontalLoad = channelHorizontalLoads[c.name];
+        long long verticalLoad = channelVerticalLoads[c.name];
+        double horizontalCapacity = 25.0 * c.height;
+        double verticalCapacity = 25.0 * c.width;
+        if (horizontalLoad > horizontalCapacity + EPS || verticalLoad > verticalCapacity + EPS) {
             vr.capacity_ok = false;
             vr.overflow_channel_count++;
-            vr.capacity_warnings.push_back("Channel capacity warning: " + c.name + " load=" + to_string(load) + " simple_capacity=" + fmt(capacity));
+            vr.capacity_warnings.push_back("Channel directional capacity warning: " + c.name +
+                                           " horizontal_load=" + to_string(horizontalLoad) +
+                                           " horizontal_capacity=" + fmt(horizontalCapacity) +
+                                           " vertical_load=" + to_string(verticalLoad) +
+                                           " vertical_capacity=" + fmt(verticalCapacity));
         }
     }
     for (const auto &kv : softFtLoads) {
@@ -3900,6 +4179,16 @@ static vector<PlacementStrategyConfig> demandAwarePlacementStrategies() {
     spacious.compact_weight = 0.65;
     cfgs.push_back(spacious);
 
+    PlacementStrategyConfig demandFirst = balanced;
+    demandFirst.name = "DEMAND_AWARE_GLOBAL_DEMAND_FIRST";
+    demandFirst.placement_order_mode = 1;
+    cfgs.push_back(demandFirst);
+
+    PlacementStrategyConfig smallDemandFirst = balanced;
+    smallDemandFirst.name = "DEMAND_AWARE_GLOBAL_LOW_DEMAND_FIRST";
+    smallDemandFirst.placement_order_mode = 2;
+    cfgs.push_back(smallDemandFirst);
+
     // Step-22: extra compact multi-candidate starts. They reuse the same legal
     // placement engine but explore different spacing/scoring tradeoffs.
     PlacementStrategyConfig relaxed;
@@ -3981,6 +4270,37 @@ static vector<PlacementStrategyConfig> bottleneckAwarePlacementStrategies(const 
     w.name = "BOTTLENECK_RELIEF_WIDE_CHANNELS"; w.base_gap = 44.0; w.extra_gap = 190.0;
     w.connectivity_weight = 0.55; w.center_weight = 0.55; w.compact_weight = 0.35;
     w.bottleneck_gap_scale = 220.0; w.bottleneck_center_weight = 0.85; cfgs.push_back(w);
+
+    PlacementStrategyConfig df = m;
+    df.name = "BOTTLENECK_RELIEF_DEMAND_FIRST";
+    df.placement_order_mode = 1;
+    df.bottleneck_gap_scale = 180.0; df.bottleneck_center_weight = 0.75; cfgs.push_back(df);
+
+    PlacementStrategyConfig lf = m;
+    lf.name = "BOTTLENECK_RELIEF_LOW_DEMAND_FIRST";
+    lf.placement_order_mode = 2;
+    lf.bottleneck_gap_scale = 180.0; lf.bottleneck_center_weight = 0.75; cfgs.push_back(lf);
+
+    // Overflow is a scoring penalty, while a legal closed route is mandatory.  The
+    // earlier candidates stop at a 220 um pressure-dependent gap and can leave a
+    // highly connected block surrounded by several narrow channel slices.  Explore
+    // progressively stronger whitespace reservations as additional candidates; the
+    // normal attempt selector still rejects an unplaceable/open result and only keeps
+    // one of these when it improves total overflow.
+    PlacementStrategyConfig x = m;
+    x.name = "BOTTLENECK_RELIEF_EXTRA_WIDE"; x.base_gap = 56.0; x.extra_gap = 250.0;
+    x.connectivity_weight = 0.42; x.center_weight = 0.62; x.compact_weight = 0.24;
+    x.bottleneck_gap_scale = 320.0; x.bottleneck_center_weight = 1.00; cfgs.push_back(x);
+
+    PlacementStrategyConfig u = m;
+    u.name = "BOTTLENECK_RELIEF_ULTRA_WIDE"; u.base_gap = 72.0; u.extra_gap = 340.0;
+    u.connectivity_weight = 0.30; u.center_weight = 0.72; u.compact_weight = 0.16;
+    u.bottleneck_gap_scale = 440.0; u.bottleneck_center_weight = 1.15; cfgs.push_back(u);
+
+    PlacementStrategyConfig e = m;
+    e.name = "BOTTLENECK_RELIEF_EDGE_HIGHWAYS"; e.base_gap = 88.0; e.extra_gap = 420.0;
+    e.connectivity_weight = 0.22; e.center_weight = 0.82; e.compact_weight = 0.10;
+    e.bottleneck_gap_scale = 560.0; e.bottleneck_center_weight = 1.30; cfgs.push_back(e);
     return cfgs;
 }
 
@@ -4735,10 +5055,10 @@ static void printStep18CfgVerification(const string &filename,
     }
 
     cout << "\nCHANNEL_CAPACITY_SUMMARY_DETAILED:\n";
-    cout << "  # Capacity model for this report: 25 * min(channel_width, channel_height).\n";
-    cout << "  # This is a conservative debug report to locate bottleneck channels; capacity is still WARN, not FAIL.\n";
-    cout << "  overloaded_channels_simple: " << overflowCount << " / " << overflowReport.size() << "\n";
-    cout << "  total_overflow_nets_simple: " << fmt(totalOverflow) << "\n";
+    cout << "  # Directional capacity: horizontal=25*height, vertical=25*width; turns consume both.\n";
+    cout << "  # Capacity remains a scoring warning, not a strict-validity failure.\n";
+    cout << "  overloaded_channels_directional: " << overflowCount << " / " << overflowReport.size() << "\n";
+    cout << "  total_overflow_nets_directional: " << fmt(totalOverflow) << "\n";
     if (!overflowReport.empty()) {
         const ChannelOverflowDetail &worstOverflow = overflowReport.front();
         auto worstUtilIt = max_element(overflowReport.begin(), overflowReport.end(), [](const ChannelOverflowDetail &a, const ChannelOverflowDetail &b) {
@@ -4760,25 +5080,27 @@ static void printStep18CfgVerification(const string &filename,
 
     cout << "\nCHANNEL_OVERFLOW_REPORT_DETAILED:\n";
     cout << "  # Sorted by overflow first, then utilization. top_contributors shows the largest net-count routes using that channel.\n";
-    cout << "  channel,lx,ly,width,height,load,capacity,overflow,utilization,path_count,top_contributors\n";
+    cout << "  channel,lx,ly,width,height,h_load,h_cap,v_load,v_cap,overflow,max_utilization,path_count,top_contributors\n";
     bool printedOverflow = false;
     for (const ChannelOverflowDetail &r : overflowReport) {
         if (r.overflow <= EPS) continue;
         printedOverflow = true;
         cout << "  " << r.name << "," << fmt(r.lx) << "," << fmt(r.ly) << ","
-             << fmt(r.width) << "," << fmt(r.height) << "," << r.load << ","
-             << fmt(r.capacity) << "," << fmt(r.overflow) << "," << fmt(r.utilization) << ","
+             << fmt(r.width) << "," << fmt(r.height) << "," << r.horizontal_load << ","
+             << fmt(r.horizontal_capacity) << "," << r.vertical_load << "," << fmt(r.vertical_capacity) << ","
+             << fmt(r.overflow) << "," << fmt(r.utilization) << ","
              << r.path_count << "," << contributorSummary(r.contributors, 6) << "\n";
     }
     if (!printedOverflow) cout << "  NONE\n";
 
     cout << "\nCHANNEL_LOAD_REPORT_SORTED_ALL:\n";
     cout << "  # Includes non-overflow channels too, sorted by overflow/utilization.\n";
-    cout << "  channel,lx,ly,width,height,load,capacity,overflow,utilization,path_count\n";
+    cout << "  channel,lx,ly,width,height,h_load,h_cap,v_load,v_cap,overflow,max_utilization,path_count\n";
     for (const ChannelOverflowDetail &r : overflowReport) {
         cout << "  " << r.name << "," << fmt(r.lx) << "," << fmt(r.ly) << ","
-             << fmt(r.width) << "," << fmt(r.height) << "," << r.load << ","
-             << fmt(r.capacity) << "," << fmt(r.overflow) << "," << fmt(r.utilization) << ","
+             << fmt(r.width) << "," << fmt(r.height) << "," << r.horizontal_load << ","
+             << fmt(r.horizontal_capacity) << "," << r.vertical_load << "," << fmt(r.vertical_capacity) << ","
+             << fmt(r.overflow) << "," << fmt(r.utilization) << ","
              << r.path_count << "\n";
     }
 

@@ -3990,6 +3990,7 @@ static vector<PlacementStrategyConfig> bottleneckAwarePlacementStrategies(const 
     w.name = "BOTTLENECK_RELIEF_WIDE_CHANNELS"; w.base_gap = 44.0; w.extra_gap = 190.0;
     w.connectivity_weight = 0.55; w.center_weight = 0.55; w.compact_weight = 0.35;
     w.bottleneck_gap_scale = 220.0; w.bottleneck_center_weight = 0.85; cfgs.push_back(w);
+
     return cfgs;
 }
 
