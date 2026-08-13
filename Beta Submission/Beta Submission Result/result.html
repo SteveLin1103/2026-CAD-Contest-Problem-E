@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cade0020 - 評測結果</title>
+<style>
+ *{margin:0;padding:0;box-sizing:border-box}
+ body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f4f9;padding:26px;color:#222}
+ .wrap{max-width:1080px;margin:0 auto}
+ h1{font-size:1.7em}
+ h2{font-size:1.2em;color:#4c1d95;margin:20px 0 10px;border-bottom:2px solid #4c1d95;padding-bottom:4px}
+ .exec{display:inline-block;color:#fff;background:#16a34a;padding:3px 14px;border-radius:18px;font-weight:700;margin:8px 0}
+ .meta{color:#555;margin:8px 0 16px} .meta b{color:#222}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+ th,td{padding:9px 10px;border-bottom:1px solid #eee;font-size:.9em;text-align:left}
+ th{background:#4c1d95;color:#fff}
+ td.num{text-align:right;font-variant-numeric:tabular-nums}
+ a{color:#667eea;text-decoration:none} a:hover{text-decoration:underline}
+ .back{display:inline-block;margin-bottom:14px}
+ .hints{margin-top:24px}
+</style></head><body><div class="wrap">
+<h1>cade0020</h1>
+<span class="exec">CORRECT</span>
+<p class="meta">
+ Pass: <b>7/8</b> ·
+ total wirelength: <b>1,970,043,497</b> ·
+ total area: <b>195,093,388</b> ·
+ total cost: <b>639,701,904</b> (+860 edge penalty, 11 violations) <span style="color:#dc2626">(包含 36,771,310 未完成懲罰)</span> <span style="color:#6b7280;font-size:.9em">rt penalty: 1,052,908, (含 fail case rt: 724,830)</span> ·
+ overflow: <b>576,159</b> ·
+ runtime: <b>97.0s</b><br>
+ main reason: <b>RUN_ERROR</b>
+</p>
+<h2>📊 各 Case 結果</h2>
+<table>
+ <thead><tr>
+  <th>Case</th><th>Status</th><th>wirelength</th><th>outline_area</th>
+  <th>overflow</th><th>cost</th><th>runtime(s)</th><th>reason</th>
+  <th>first_error / warnings</th><th>執行失敗根因</th><th>viz</th>
+ </tr></thead>
+ <tbody>
+      <tr>
+        <td>case0</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">7,251,521</td>
+        <td class="num">6,475,740</td>
+        <td class="num">-</td>
+        <td class="num">8,652,600 <span style="color:#d97706;font-size:.75em">(+346 edge pen.)</span></td>
+        <td class="num">0.83</td>
+        <td></td>
+        <td><br><span style="color:#d97706">⚠ ELV ×2 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case0/viz/floorplan.html">floorplan</a> · <a href="case0/viz/channel_overflow.html">overflow</a> · <a href="case0/viz/path_0.html">path0</a> · <a href="case0/viz/path_1.html">path1</a> · <a href="case0/viz/path_2.html">path2</a> · <a href="case0/viz/path_3.html">path3</a> · <a href="case0/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case1</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">61,603,331</td>
+        <td class="num">7,920,000</td>
+        <td class="num">36,912</td>
+        <td class="num">24,280,885</td>
+        <td class="num">1.47</td>
+        <td></td>
+        <td><br><span style="color:#666">📋 CH overflow ×17 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case1/viz/floorplan.html">floorplan</a> · <a href="case1/viz/channel_overflow.html">overflow</a> · <a href="case1/viz/path_0.html">path0</a> · <a href="case1/viz/path_1.html">path1</a> · <a href="case1/viz/path_2.html">path2</a> · <a href="case1/viz/path_3.html">path3</a> · <a href="case1/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case2</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">197,159,719</td>
+        <td class="num">42,000,000</td>
+        <td class="num">6,727</td>
+        <td class="num">64,029,449 <span style="color:#d97706;font-size:.75em">(+514 edge pen.)</span></td>
+        <td class="num">5.78</td>
+        <td></td>
+        <td><br><span style="color:#d97706">⚠ ELV ×4 (penalty applied)</span><br><span style="color:#666">📋 CH overflow ×3 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case2/viz/floorplan.html">floorplan</a> · <a href="case2/viz/channel_overflow.html">overflow</a> · <a href="case2/viz/path_0.html">path0</a> · <a href="case2/viz/path_1.html">path1</a> · <a href="case2/viz/path_2.html">path2</a> · <a href="case2/viz/path_3.html">path3</a> · <a href="case2/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case3</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">179,569,537</td>
+        <td class="num">23,415,704</td>
+        <td class="num">14,347</td>
+        <td class="num">45,182,970</td>
+        <td class="num">11.14</td>
+        <td></td>
+        <td><br><span style="color:#d97706">⚠ ELV ×3 (penalty applied)</span><br><span style="color:#666">📋 CH overflow ×12 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case3/viz/floorplan.html">floorplan</a> · <a href="case3/viz/channel_overflow.html">overflow</a> · <a href="case3/viz/path_0.html">path0</a> · <a href="case3/viz/path_1.html">path1</a> · <a href="case3/viz/path_2.html">path2</a> · <a href="case3/viz/path_3.html">path3</a> · <a href="case3/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case4</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">235,100,540</td>
+        <td class="num">37,781,944</td>
+        <td class="num">36,309</td>
+        <td class="num">67,160,404</td>
+        <td class="num">18.90</td>
+        <td></td>
+        <td><br><span style="color:#d97706">⚠ ELV ×2 (penalty applied)</span><br><span style="color:#666">📋 CH overflow ×29 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case4/viz/floorplan.html">floorplan</a> · <a href="case4/viz/channel_overflow.html">overflow</a> · <a href="case4/viz/path_0.html">path0</a> · <a href="case4/viz/path_1.html">path1</a> · <a href="case4/viz/path_2.html">path2</a> · <a href="case4/viz/path_3.html">path3</a> · <a href="case4/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case5</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">1,250,244,032</td>
+        <td class="num">61,500,000</td>
+        <td class="num">481,464</td>
+        <td class="num">368,993,260</td>
+        <td class="num">54.09</td>
+        <td></td>
+        <td><br><span style="color:#666">📋 CH overflow ×217 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case5/viz/floorplan.html">floorplan</a> · <a href="case5/viz/channel_overflow.html">overflow</a> · <a href="case5/viz/path_0.html">path0</a> · <a href="case5/viz/path_1.html">path1</a> · <a href="case5/viz/path_2.html">path2</a> · <a href="case5/viz/path_3.html">path3</a> · <a href="case5/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case6</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td class="num">39,114,816</td>
+        <td class="num">16,000,000</td>
+        <td class="num">401</td>
+        <td class="num">23,906,198</td>
+        <td class="num">4.55</td>
+        <td></td>
+        <td><br><span style="color:#666">📋 CH overflow ×1 (penalty applied)</span></td>
+        <td></td>
+        <td><a href="case6/viz/floorplan.html">floorplan</a> · <a href="case6/viz/channel_overflow.html">overflow</a> · <a href="case6/viz/path_0.html">path0</a> · <a href="case6/viz/path_1.html">path1</a> · <a href="case6/viz/path_2.html">path2</a> · <a href="case6/viz/path_3.html">path3</a> · <a href="case6/viz/path_4.html">path4</a></td>
+      </tr>
+      <tr>
+        <td>case7</td>
+        <td style="color:#dc2626;font-weight:700">FAIL</td>
+        <td class="num">-</td>
+        <td class="num">-</td>
+        <td class="num">0</td>
+        <td class="num">-</td>
+        <td class="num">0.26</td>
+        <td>NO_OUTPUT_CFG</td>
+        <td>NO_OUTPUT_CFG:ARG_HANDLING(rc=1)</td>
+        <td><span style="color:#b45309;font-weight:700" title="binary 不接受任何呼叫方式的引數（找不到輸入檔）">ARG_HANDLING</span><br><span style="color:#666;font-size:.82em">binary 不接受任何呼叫方式的引數（找不到輸入檔）</span></td>
+        <td></td>
+      </tr></tbody>
+</table>
+<div class="hints"><h2>⚠️ Warnings</h2>
+    <div style="margin-bottom:10px;padding:8px 12px;background:#fef9c3;border-left:3px solid #ca8a04;border-radius:4px">
+      <div style="font-weight:700;color:#92400e">⚠ case0 Warnings</div>
+      <div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK01</b>: EDGE block BLK01 not in region [&#x27;TL&#x27;, &#x27;LT&#x27;]: penalty = distance 276.2 um added to cost. Place block in one of: TL, LT</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK04</b>: EDGE block BLK04 not in region [&#x27;RB&#x27;, &#x27;BR&#x27;]: penalty = distance 70.0 um added to cost. Place block in one of: RB, BR</div>
+    </div>
+    <div style="margin-bottom:10px;padding:8px 12px;background:#fef9c3;border-left:3px solid #ca8a04;border-radius:4px">
+      <div style="font-weight:700;color:#92400e">⚠ case2 Warnings</div>
+      <div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK09</b>: EDGE block BLK09 not in region [&#x27;LT&#x27;, &#x27;TL&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: LT, TL</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK10</b>: EDGE block BLK10 not in region [&#x27;RT&#x27;, &#x27;TR&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: RT, TR</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK11</b>: EDGE block BLK11 not in region [&#x27;LB&#x27;, &#x27;BL&#x27;]: penalty = distance 514.2 um added to cost. Place block in one of: LB, BL</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK12</b>: EDGE block BLK12 not in region [&#x27;BR&#x27;, &#x27;RB&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: BR, RB</div>
+    </div>
+    <div style="margin-bottom:10px;padding:8px 12px;background:#fef9c3;border-left:3px solid #ca8a04;border-radius:4px">
+      <div style="font-weight:700;color:#92400e">⚠ case3 Warnings</div>
+      <div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK01</b>: EDGE block BLK01 not in region [&#x27;LT&#x27;, &#x27;TL&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: LT, TL</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK02</b>: EDGE block BLK02 not in region [&#x27;BR&#x27;, &#x27;RB&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: BR, RB</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK06</b>: EDGE block BLK06 not in region [&#x27;TR&#x27;, &#x27;RT&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: TR, RT</div>
+    </div>
+    <div style="margin-bottom:10px;padding:8px 12px;background:#fef9c3;border-left:3px solid #ca8a04;border-radius:4px">
+      <div style="font-weight:700;color:#92400e">⚠ case4 Warnings</div>
+      <div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK10</b>: EDGE block BLK10 not in region [&#x27;TR&#x27;, &#x27;RT&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: TR, RT</div><div style="color:#666;font-size:.9em;margin-top:4px">EDGE block <b>BLK12</b>: EDGE block BLK12 not in region [&#x27;LT&#x27;, &#x27;TL&#x27;]: penalty = distance 0.0 um added to cost. Place block in one of: LT, TL</div>
+    </div></div>
+<div class="hints"><h2>🔧 修復建議</h2>
+<div style="background:#fff;border:2px solid #16a34a;border-radius:10px;padding:14px 18px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.06)">
+  <div style="font-weight:800;color:#16a34a;font-size:1.1em;margin-bottom:8px">📈 7/8 PASS — 持續改進空間</div>
+  <div style="color:#333;line-height:1.6;font-size:.95em">已通過 <b>7 / 8</b>。以下未通過的 case 是主要改進點：<ul style='margin:6px 0 0 20px'><li><b>case7</b> — NO_OUTPUT_CFG（NO_OUTPUT_CFG:ARG_HANDLING(rc=1)）</li></ul><br>見下方逐 case 的「修復建議」與「下一步建議」。最高 CP 值的自救優先：<b>NO_OUTPUT_CFG / TIMEOUT</b>（程式根本沒產出 → 0 分，改 run method 或 timeout 即可救回），其次 <b>CFG_FORMAT_ERROR</b>（格式錯再來都白搭），再來幾何與繞線合法性。</div>
+</div>
+    <div style="margin-bottom:14px">
+      <h3 style="font-size:1.05em;color:#92400e;border-bottom:2px solid #fbbf24;padding-bottom:4px">
+        📋 case7 修復建議
+      </h3>
+      
+      <div style="background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;border-radius:6px;margin-bottom:10px">
+        <div style="font-weight:700;color:#92400e">ARG_HANDLING：Binary 不接受官方指定呼叫方式的引數</div>
+        <div style="color:#666;font-size:.82em">binary 不接受任何呼叫方式的引數（找不到輸入檔） | 證據: Unknown option</div>
+        <div style="margin-top:6px;color:#444">
+          <span style="font-weight:600">🔧 修復建議：</span>官方呼叫方式（A27）：`./EarlyFloorplanning_with_GlobalRoute &quot;2026 ICCAD_case.case0.csv&quot;`，輸出必須是 `&lt;input&gt;.cfg`（即把 .csv 換成 .cfg）。請勿使用 --csv / --out 等自定義引數作為主要呼叫方式。
+        </div>
+        <div style="margin-top:8px;color:#444"><span style="font-weight:600">➡️ 下一步建議：</span><ol style="margin:4px 0 0 22px;padding:0"><li style="margin:3px 0">確認你的 argv parser 至少接受「單一位置參數=輸入 CSV」，並自動命名輸出（.csv→.cfg）。</li><li style="margin:3px 0">輸出檔必須寫在 exe 所在目錄（非 cwd、非絕對路徑）。</li><li style="margin:3px 0">本機用 `./EarlyFloorplanning_with_GlobalRoute &quot;2026 ICCAD_case.case0.csv&quot;` 自測是否產出同名 .cfg。</li></ol></div>
+        
+        
+        
+        
+        
+      </div>
+    </div></div>
+
+<div class="iccad-calc-link" style="margin-top:24px">
+  <a href="calculation.html" style="display:inline-block;background:#4c1d95;color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;text-decoration:none">🔍 查看 PATH Detail Cost Calculation &rarr;</a>
+</div>
+</div></body></html>

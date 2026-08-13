@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8">
+<title>Channel Overflow</title>
+<style>
+ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f4f4f9;color:#222}
+ .wrap{max-width:1100px;margin:0 auto;padding:18px}
+ h2{font-size:1.2em;margin:6px 0}
+ svg{background:#fff;border:1px solid #ddd;border-radius:8px;width:100%;height:auto}
+ .legend{margin-top:10px;font-size:.85em;color:#444}
+ .legend span{display:inline-block;margin-right:14px}
+ .sw{display:inline-block;width:12px;height:12px;border:1px solid #999;vertical-align:middle;margin-right:4px}
+</style></head><body><div class="wrap">
+<h2>Channel Overflow</h2>
+<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">
+<rect x="40.00" y="49.91" width="920.00" height="700.17" fill="none" fill-opacity="1.0" stroke="#000" stroke-width="2"></rect>
+<rect x="40.00" y="49.91" width="87.10" height="700.17" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH1  overflow=0 (H=0,V=0)  demand H=0/55500 V=0/6904</title></rect>
+<text x="83.55" y="400.00" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH1</text>
+<rect x="127.10" y="315.79" width="17.17" height="434.30" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH2  overflow=0 (H=0,V=0)  demand H=0/34425 V=0/1361</title></rect>
+<text x="135.69" y="532.94" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH2</text>
+<rect x="144.27" y="701.08" width="115.29" height="49.01" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH3  overflow=0 (H=0,V=0)  demand H=0/3885 V=0/9139</title></rect>
+<text x="201.92" y="725.58" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH3</text>
+<rect x="144.27" y="315.79" width="115.29" height="7.45" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH4  overflow=0 (H=0,V=0)  demand H=0/590 V=0/9139</title></rect>
+<text x="201.92" y="319.51" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH4</text>
+<rect x="259.57" y="701.08" width="71.42" height="49.01" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH5  overflow=0 (H=0,V=0)  demand H=0/3885 V=0/5661</title></rect>
+<text x="295.27" y="725.58" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH5</text>
+<rect x="259.57" y="49.91" width="71.42" height="273.32" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH6  overflow=0 (H=0,V=0)  demand H=1200/21665 V=0/5661</title></rect>
+<text x="295.27" y="186.58" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH6</text>
+<rect x="330.98" y="49.91" width="49.01" height="700.17" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH7  overflow=0 (H=0,V=0)  demand H=3200/55500 V=0/3885</title></rect>
+<text x="355.49" y="400.00" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH7</text>
+<rect x="379.99" y="682.28" width="50.26" height="67.81" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH8  overflow=0 (H=0,V=0)  demand H=200/5375 V=0/3984</title></rect>
+<text x="405.12" y="716.18" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH8</text>
+<rect x="379.99" y="49.91" width="50.26" height="329.59" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH9  overflow=0 (H=0,V=0)  demand H=1100/26125 V=0/3984</title></rect>
+<text x="405.12" y="214.71" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH9</text>
+<rect x="430.25" y="682.28" width="201.95" height="67.81" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH10  overflow=0 (H=0,V=0)  demand H=200/5375 V=0/16008</title></rect>
+<text x="531.22" y="716.18" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH10</text>
+<rect x="430.25" y="316.72" width="201.95" height="62.78" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH11  overflow=0 (H=0,V=0)  demand H=0/4976 V=1200/16008</title></rect>
+<text x="531.22" y="348.11" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH11</text>
+<rect x="430.25" y="49.91" width="201.95" height="64.86" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH12  overflow=0 (H=0,V=0)  demand H=0/5141 V=0/16008</title></rect>
+<text x="531.22" y="82.34" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH12</text>
+<rect x="632.20" y="682.28" width="30.81" height="67.81" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH13  overflow=0 (H=0,V=0)  demand H=200/5375 V=0/2442</title></rect>
+<text x="647.60" y="716.18" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH13</text>
+<rect x="632.20" y="49.91" width="30.81" height="329.59" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH14  overflow=0 (H=0,V=0)  demand H=1500/26125 V=0/2442</title></rect>
+<text x="647.60" y="214.71" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH14</text>
+<rect x="663.01" y="682.28" width="19.45" height="67.81" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH15  overflow=0 (H=0,V=0)  demand H=200/5375 V=0/1541</title></rect>
+<text x="672.73" y="716.18" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH15</text>
+<rect x="663.01" y="319.93" width="19.45" height="59.57" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH16  overflow=0 (H=0,V=0)  demand H=0/4722 V=0/1541</title></rect>
+<text x="672.73" y="349.71" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH16</text>
+<rect x="663.01" y="49.91" width="19.45" height="61.65" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH17  overflow=0 (H=0,V=0)  demand H=0/4887 V=0/1541</title></rect>
+<text x="672.73" y="80.74" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH17</text>
+<rect x="682.45" y="319.93" width="24.12" height="430.16" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH18  overflow=0 (H=0,V=0)  demand H=1700/34097 V=0/1912</title></rect>
+<text x="694.52" y="535.01" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH18</text>
+<rect x="682.45" y="49.91" width="24.12" height="61.65" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH19  overflow=0 (H=0,V=0)  demand H=0/4887 V=0/1912</title></rect>
+<text x="694.52" y="80.74" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH19</text>
+<rect x="706.58" y="514.65" width="43.69" height="235.44" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH20  overflow=0 (H=0,V=0)  demand H=2500/18662 V=800/3463</title></rect>
+<text x="728.42" y="632.37" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH20</text>
+<rect x="706.58" y="319.93" width="43.69" height="1.10" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH21  overflow=0 (H=0,V=0)  demand H=0/87 V=0/3463</title></rect>
+<text x="728.42" y="320.48" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH21</text>
+<rect x="706.58" y="49.91" width="43.69" height="61.65" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH22  overflow=0 (H=0,V=0)  demand H=0/4887 V=0/3463</title></rect>
+<text x="728.42" y="80.74" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH22</text>
+<rect x="750.26" y="728.01" width="121.11" height="22.08" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH23  overflow=0 (H=0,V=0)  demand H=0/1750 V=0/9600</title></rect>
+<text x="810.82" y="739.05" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH23</text>
+<rect x="750.26" y="514.65" width="121.11" height="24.12" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH24  overflow=0 (H=0,V=0)  demand H=0/1912 V=0/9600</title></rect>
+<text x="810.82" y="526.71" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH24</text>
+<rect x="750.26" y="319.93" width="121.11" height="1.10" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH25  overflow=0 (H=0,V=0)  demand H=0/87 V=0/9600</title></rect>
+<text x="810.82" y="320.48" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH25</text>
+<rect x="750.26" y="49.91" width="121.11" height="61.65" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH26  overflow=0 (H=0,V=0)  demand H=0/4887 V=0/9600</title></rect>
+<text x="810.82" y="80.74" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH26</text>
+<rect x="871.38" y="728.01" width="28.82" height="22.08" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH27  overflow=0 (H=0,V=0)  demand H=0/1750 V=0/2284</title></rect>
+<text x="885.79" y="739.05" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH27</text>
+<rect x="871.38" y="514.65" width="28.82" height="24.12" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH28  overflow=0 (H=0,V=0)  demand H=0/1912 V=0/2284</title></rect>
+<text x="885.79" y="526.71" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH28</text>
+<rect x="871.38" y="49.91" width="28.82" height="271.12" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH29  overflow=0 (H=0,V=0)  demand H=1000/21490 V=1000/2284</title></rect>
+<text x="885.79" y="185.47" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH29</text>
+<rect x="900.20" y="728.01" width="59.80" height="22.08" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH30  overflow=0 (H=0,V=0)  demand H=0/1750 V=0/4740</title></rect>
+<text x="930.10" y="739.05" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH30</text>
+<rect x="900.20" y="49.91" width="59.80" height="488.86" fill="rgb(0,200,60)" fill-opacity="0.7" stroke="#5a9ab5" stroke-width="1.2"><title>CH31  overflow=0 (H=0,V=0)  demand H=0/38750 V=0/4740</title></rect>
+<text x="930.10" y="294.34" font-size="9" fill="#5a9ab5" text-anchor="middle" font-weight="bold" font-family="Segoe UI,Arial,sans-serif">CH31</text>
+</svg>
+<div class="legend"><span>顏色：綠 (無 overflow) → 紅 (max=0)</span><span style="color:#c00">━ H-dominant</span><span style="color:#00c">━ V-dominant</span><span style="color:#808">━ 兩方向</span></div>
+</div></body></html>

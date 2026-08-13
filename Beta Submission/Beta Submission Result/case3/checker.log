@@ -1,0 +1,2 @@
+FAIL: CONN_MISMATCH: Connection BLK13<->BLK13: matrix=0, path_total=123 (A→B=0, B→A=0)
+See report.json errors[] for details

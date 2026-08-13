@@ -1,0 +1,14 @@
+[harness] cwd=<run_dir>/cade0020/case6
+[harness] prefix=['<run_dir>/cade0020/case6/EarlyFloorplanning_with_GlobalRoute']
+
+[harness] strategy 0: cmd=['<run_dir>/cade0020/case6/EarlyFloorplanning_with_GlobalRoute', '2026 ICCAD_case.case6.csv']
+INPUT: BLK03 should have 4 FT conversion values, found 3.
+INPUT: BLK04 should have 4 FT conversion values, found 3.
+INPUT: BLK05 should have 4 FT conversion values, found 3.
+INPUT: BLK06 should have 4 FT conversion values, found 3.
+INPUT: BLK07 should have 4 FT conversion values, found 3.
+INPUT: BLK08 should have 4 FT conversion values, found 3.
+INPUT: BLK09 should have 4 FT conversion values, found 3.
+INPUT: BLK10 should have 4 FT conversion values, found 3.
+CFG_WRITE: Input parser has errors; cfg not guaranteed valid.
+[harness] output captured via strategy 0

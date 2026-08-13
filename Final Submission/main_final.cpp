@@ -409,6 +409,13 @@ static InputData parseInputCsv(const string &filename) {
         for (int c = 8; c < 12; ++c) {
             if (!cell(rec[i], c).empty()) b.ft_conversion.push_back(parsePercent(cell(rec[i], c), b.name + ".FT_CONVERSION", data.errors));
         }
+        // Some official cases omit trailing conversion buckets.  A missing
+        // high-net bucket inherits the last explicitly supplied conversion rate.
+        if (!b.ft_conversion.empty() && b.ft_conversion.size() < 4) {
+            double last = b.ft_conversion.back();
+            while (b.ft_conversion.size() < 4) b.ft_conversion.push_back(last);
+            data.warnings.push_back(b.name + " has fewer than 4 FT conversion values; trailing buckets inherit the last value.");
+        }
         data.blocks.push_back(b);
     }
 
@@ -514,7 +521,7 @@ static InputData parseInputCsv(const string &filename) {
         for (int e : b.port_edges) {
             if (e < 0 || e > 4) data.errors.push_back(b.name + " has invalid PORT EDGE " + to_string(e) + "; expected 0~4 from input.");
         }
-        if (b.ft_conversion.size() != 4) data.errors.push_back(b.name + " should have 4 FT conversion values, found " + to_string(b.ft_conversion.size()) + ".");
+        if (b.ft_conversion.empty()) data.errors.push_back(b.name + " has no FT conversion values.");
     }
     if (data.outline_width <= 0 || data.outline_height <= 0) data.errors.push_back("Outline MAX width/height must be positive.");
     if (data.alpha < 0) data.errors.push_back("Alpha must be non-negative.");
@@ -630,6 +637,17 @@ static vector<Rect> generateCandidatesForLocation(const string &blockName, const
     vector<Rect> out;
     LocInfo info = decodeLocation(locRaw, outlineW, outlineH);
     if (!info.valid) return out;
+    string loc = upperNoSpace(locRaw);
+    bool corner = loc.find('M') == string::npos;
+    if (corner) {
+        Rect r;
+        r.name = blockName;
+        r.lx = loc.find('R') != string::npos ? outlineW - w : 0.0;
+        r.ly = loc.find('T') != string::npos ? outlineH - h : 0.0;
+        r.w = w;
+        r.h = h;
+        if (insideOutline(r.lx, r.ly, r.w, r.h, outlineW, outlineH)) out.push_back(r);
+    }
 
     double maxPos = 0.0;
     double minCoord = 0.0;
@@ -764,6 +782,14 @@ static EdgePlacementResult placeEdgeBlocksFirst(const InputData &d, const ShapeR
                 LocInfo info = decodeLocation(loc, d.outline_width, d.outline_height);
                 double target = (info.low + info.high) / 2.0;
                 sort(feasible.begin(), feasible.end(), [&](const Rect &a, const Rect &bRect) {
+                    string normLoc = upperNoSpace(loc);
+                    if (normLoc.find('M') == string::npos) {
+                        double ax = normLoc.find('R') != string::npos ? fabs(a.lx + a.w - d.outline_width) : fabs(a.lx);
+                        double ay = normLoc.find('T') != string::npos ? fabs(a.ly + a.h - d.outline_height) : fabs(a.ly);
+                        double bx = normLoc.find('R') != string::npos ? fabs(bRect.lx + bRect.w - d.outline_width) : fabs(bRect.lx);
+                        double by = normLoc.find('T') != string::npos ? fabs(bRect.ly + bRect.h - d.outline_height) : fabs(bRect.ly);
+                        if (fabs((ax + ay) - (bx + by)) > 1e-4) return ax + ay < bx + by;
+                    }
                     double ca = (info.side == 'T' || info.side == 'B') ? (a.lx + a.w / 2.0) : (a.ly + a.h / 2.0);
                     double cb = (info.side == 'T' || info.side == 'B') ? (bRect.lx + bRect.w / 2.0) : (bRect.ly + bRect.h / 2.0);
                     double da = fabs(ca - target);
@@ -900,6 +926,23 @@ static vector<Rect> generateInteriorPlacementCandidates(const string &name,
         }
     }
 
+    // Last-resort feasibility grid. Critical coordinates are fast and usually
+    // superior, but a tight testcase can contain a legal pocket whose boundaries
+    // were not introduced by the current greedy prefix.
+    if (candidates.empty()) {
+        static constexpr int GRID_DIV = 48;
+        double freeX = max(0.0, outlineW - w);
+        double freeY = max(0.0, outlineH - h);
+        for (int gy = 0; gy <= GRID_DIV; ++gy) {
+            double y = freeY * static_cast<double>(gy) / GRID_DIV;
+            for (int gx = 0; gx <= GRID_DIV; ++gx) {
+                double x = freeX * static_cast<double>(gx) / GRID_DIV;
+                Rect c{name, x, y, w, h};
+                if (!overlapsAnyRect(c, placed)) candidates.push_back(c);
+            }
+        }
+    }
+
     return candidates;
 }
 
@@ -945,7 +988,7 @@ struct PlacementStrategyConfig {
     double center_weight = 0.0;
     double compact_weight = 1.0;
     // 0: macros first, then demand/area (legacy); 1: global demand high-to-low;
-    // 2: global demand low-to-high.  Different greedy orders create different
+    // 2: global demand low-to-high; 3: largest side first; 4: small area first.
     // channel topologies even when all scoring weights are unchanged.
     int placement_order_mode = 0;
 
@@ -1034,6 +1077,16 @@ static FullPlacementResult placeAllBlocksAfterEdgesWithStrategy(const InputData 
         }
         if (cfg.placement_order_mode == 2 && fabs(demand[a] - demand[b]) > EPS) {
             return demand[a] < demand[b];
+        }
+        if (cfg.placement_order_mode == 3) {
+            double sideA = max(sr.shapes[a].width, sr.shapes[a].height);
+            double sideB = max(sr.shapes[b].width, sr.shapes[b].height);
+            if (fabs(sideA - sideB) > EPS) return sideA > sideB;
+        }
+        if (cfg.placement_order_mode == 4) {
+            double areaA = sr.shapes[a].width * sr.shapes[a].height;
+            double areaB = sr.shapes[b].width * sr.shapes[b].height;
+            if (fabs(areaA - areaB) > EPS) return areaA < areaB;
         }
         bool am = d.blocks[a].type == "MACRO";
         bool bm = d.blocks[b].type == "MACRO";
@@ -2179,6 +2232,7 @@ struct RoutingQualitySummary {
     double max_overflow = 0.0;
     double total_wirelength = 0.0;
     int unrouted_count = 0;
+    long long total_soft_ft_nets = 0;
 };
 
 static RoutingQualitySummary summarizeRoutingQuality(const ChannelGenerationResult &cr,
@@ -2186,6 +2240,7 @@ static RoutingQualitySummary summarizeRoutingQuality(const ChannelGenerationResu
     RoutingQualitySummary q;
     q.total_wirelength = rr.total_estimated_wirelength;
     q.unrouted_count = rr.unrouted_count;
+    for (long long load : rr.soft_ft_loads) q.total_soft_ft_nets += load;
     DirectionalChannelLoads loads = computeDirectionalChannelLoads(cr, rr);
     for (size_t i = 0; i < cr.channels.size(); ++i) {
         double horizontalCapacity = 25.0 * cr.channels[i].height;
@@ -2208,6 +2263,7 @@ static string routingQualityToString(const RoutingQualitySummary &q) {
         << " total_overflow=" << fmt(q.total_overflow)
         << " max_overflow=" << fmt(q.max_overflow)
         << " unrouted=" << q.unrouted_count
+        << " soft_ft_nets=" << q.total_soft_ft_nets
         << " wirelength=" << fmt(q.total_wirelength);
     return oss.str();
 }
@@ -2217,6 +2273,7 @@ static bool routingQualityBetter(const RoutingQualitySummary &a, const RoutingQu
     if (fabs(a.total_overflow - b.total_overflow) > 1e-3) return a.total_overflow < b.total_overflow;
     if (a.overflow_count != b.overflow_count) return a.overflow_count < b.overflow_count;
     if (fabs(a.max_overflow - b.max_overflow) > 1e-3) return a.max_overflow < b.max_overflow;
+    if (a.total_soft_ft_nets != b.total_soft_ft_nets) return a.total_soft_ft_nets < b.total_soft_ft_nets;
     return a.total_wirelength < b.total_wirelength;
 }
 
@@ -2985,6 +3042,93 @@ static RoutingGenerationResult routeAllConnectionsSplitDirectional(const InputDa
     vector<Connection> jobs = splitConnectionsByTargetChunk(d, targetChunk, minSplitNets, maxParts);
     return routeConnectionJobsDirectional(d, pr, cr, jobs,
         "DIRECTIONAL_SPLIT target_chunk=" + to_string(targetChunk) + " max_parts=" + to_string(maxParts));
+}
+
+static vector<long long> computeSoftFtLoadsFromRoutes(const InputData &d,
+                                                      const RoutingGenerationResult &rr) {
+    vector<long long> loads(d.blocks.size(), 0);
+    int nBlocks = static_cast<int>(d.blocks.size());
+    for (const RoutePattern &rp : rr.routes) {
+        if (!rp.routed) continue;
+        for (size_t i = 1; i + 1 < rp.nodes.size(); ++i) {
+            int node = rp.nodes[i];
+            if (node >= 0 && node < nBlocks && d.blocks[node].type == "SOFT" &&
+                node != rp.from && node != rp.to) loads[node] += rp.nets;
+        }
+    }
+    return loads;
+}
+
+static RoutingGenerationResult directionalWirelengthRipupReroute(const InputData &d,
+                                                                 const FullPlacementResult &pr,
+                                                                 const ChannelGenerationResult &cr,
+                                                                 const RoutingGenerationResult &seed,
+                                                                 int maxTrials = 32,
+                                                                 int maxPasses = 2) {
+    RoutingGenerationResult best = seed;
+    recomputeRoutingAggregateStats(d, cr, best);
+    vector<vector<RoutingAdjEdge>> graph = buildRoutingGraph(d, pr, cr);
+    int accepted = 0;
+    int attempted = 0;
+
+    for (int pass = 0; pass < maxPasses; ++pass) {
+        vector<int> order;
+        for (int i = 0; i < static_cast<int>(best.routes.size()); ++i) {
+            if (best.routes[i].routed && best.routes[i].from != best.routes[i].to) order.push_back(i);
+        }
+        sort(order.begin(), order.end(), [&](int a, int b) {
+            if (fabs(best.routes[a].estimated_wirelength - best.routes[b].estimated_wirelength) > 1e-4)
+                return best.routes[a].estimated_wirelength > best.routes[b].estimated_wirelength;
+            return best.routes[a].nets > best.routes[b].nets;
+        });
+        if (static_cast<int>(order.size()) > maxTrials) order.resize(maxTrials);
+        bool changed = false;
+
+        for (int idx : order) {
+            const RoutePattern oldRoute = best.routes[idx];
+            RoutingGenerationResult base = best;
+            base.routes[idx].routed = false;
+            DirectionalChannelLoads remainingLoads = computeDirectionalChannelLoads(cr, base);
+            vector<long long> remainingFtLoads = computeSoftFtLoadsFromRoutes(d, base);
+
+            vector<int> nodes;
+            string reason;
+            bool ok = dijkstraDirectionalRouteOneWithSoftFeedthrough(
+                d, pr, cr, graph, remainingLoads, remainingFtLoads,
+                oldRoute.from, oldRoute.to, oldRoute.nets, true, nodes, reason);
+            attempted++;
+            if (!ok || nodes == oldRoute.nodes) continue;
+
+            RoutePattern replacement;
+            replacement.from = oldRoute.from;
+            replacement.to = oldRoute.to;
+            replacement.nets = oldRoute.nets;
+            replacement.routed = true;
+            replacement.nodes = nodes;
+            replacement.estimated_wirelength = estimateRouteWirelengthAndSteps(
+                d, cr, graph, nodes, replacement.nets, replacement.steps);
+            if (replacement.estimated_wirelength + 1e-4 >= oldRoute.estimated_wirelength) continue;
+
+            RoutingGenerationResult trial = best;
+            trial.routes[idx] = replacement;
+            recomputeRoutingAggregateStats(d, cr, trial);
+            RoutingQualitySummary before = summarizeRoutingQuality(cr, best);
+            RoutingQualitySummary after = summarizeRoutingQuality(cr, trial);
+            if (after.unrouted_count != 0 || after.total_overflow > EPS) continue;
+            if (after.total_soft_ft_nets > before.total_soft_ft_nets) continue;
+            if (after.total_wirelength + 1e-4 >= before.total_wirelength) continue;
+            best = trial;
+            accepted++;
+            changed = true;
+        }
+        if (!changed) break;
+    }
+    best.warnings.insert(best.warnings.begin(),
+        "DIRECTIONAL_WIRELENGTH_RIPUP: attempted=" + to_string(attempted) +
+        " accepted=" + to_string(accepted) +
+        " max_trials_per_pass=" + to_string(maxTrials) +
+        " max_passes=" + to_string(maxPasses));
+    return best;
 }
 
 static RoutingGenerationResult routeAllConnectionsHybridLoadAwareChannelOnly(const InputData &d,
@@ -4123,8 +4267,8 @@ static bool betterPlacementRoutingAttempt(const PlacementRoutingAttempt &a, cons
     if (a.routing.unrouted_nets != b.routing.unrouted_nets) return a.routing.unrouted_nets < b.routing.unrouted_nets;
     if (fabs(a.overflow_amount - b.overflow_amount) > 1e-4) return a.overflow_amount < b.overflow_amount;
     if (a.overflow_channels != b.overflow_channels) return a.overflow_channels < b.overflow_channels;
-    if (fabs(a.routing.total_estimated_wirelength - b.routing.total_estimated_wirelength) > 1e-4) return a.routing.total_estimated_wirelength < b.routing.total_estimated_wirelength;
     if (fabs(a.estimated_cost - b.estimated_cost) > 1e-4) return a.estimated_cost < b.estimated_cost;
+    if (fabs(a.routing.total_estimated_wirelength - b.routing.total_estimated_wirelength) > 1e-4) return a.routing.total_estimated_wirelength < b.routing.total_estimated_wirelength;
     return a.name < b.name;
 }
 
@@ -4179,6 +4323,16 @@ static vector<PlacementStrategyConfig> demandAwarePlacementStrategies() {
     smallDemandFirst.name = "DEMAND_AWARE_GLOBAL_LOW_DEMAND_FIRST";
     smallDemandFirst.placement_order_mode = 2;
     cfgs.push_back(smallDemandFirst);
+
+    PlacementStrategyConfig longestFirst = balanced;
+    longestFirst.name = "FEASIBILITY_LONGEST_SIDE_FIRST";
+    longestFirst.placement_order_mode = 3;
+    cfgs.push_back(longestFirst);
+
+    PlacementStrategyConfig smallAreaFirst = compact;
+    smallAreaFirst.name = "FEASIBILITY_SMALL_AREA_FIRST";
+    smallAreaFirst.placement_order_mode = 4;
+    cfgs.push_back(smallAreaFirst);
 
     // Extra compact multi-candidate starts. They reuse the same legal
     // placement engine but explore different spacing/scoring tradeoffs.
@@ -4309,7 +4463,16 @@ static PlacementRoutingAttempt makePlacementRoutingAttempt(const InputData &d,
             vector<ChannelOverflowDetail> report = buildDetailedChannelOverflowReport(d, a.channels, a.routing);
             a.overflow_amount = totalOverflowAmount(report);
             a.overflow_channels = countOverflowChannels(report);
-            a.estimated_cost = d.outline_width * d.outline_height + d.alpha * a.routing.total_estimated_wirelength;
+            double ftAreaExcess = 0.0;
+            for (size_t i = 0; i < d.blocks.size() && i < a.placement.placements.size(); ++i) {
+                if (d.blocks[i].type != "SOFT" || !a.placement.placements[i].placed) continue;
+                const FullBlockPlacement &p = a.placement.placements[i];
+                ftAreaExcess += max(0.0, p.width * p.height - d.blocks[i].area);
+            }
+            // Host scoring uses beta_ft=3 for legal FT area growth.
+            a.estimated_cost = d.outline_width * d.outline_height +
+                               d.alpha * a.routing.total_estimated_wirelength +
+                               3.0 * ftAreaExcess;
             a.valid_for_selection = a.routing.errors.empty();
         }
     }
@@ -5134,6 +5297,7 @@ static void printUsage(const char *program) {
     cerr << "Usage:\n";
     cerr << "  " << program << " <input.csv> [output.cfg]\n";
     cerr << "  " << program << " --verify <input.csv> [output.cfg]\n";
+    cerr << "  " << program << " [--verify] --csv <input.csv> [--out <output.cfg>]\n";
     cerr << "\n";
     cerr << "When output.cfg is omitted, the input filename extension is replaced by .cfg.\n";
 }
@@ -5169,11 +5333,19 @@ static void printHardErrors(const InputData &data,
 int main(int argc, char **argv) {
     bool verify = false;
     vector<string> positional;
+    string namedInput;
+    string namedOutput;
 
     for (int i = 1; i < argc; ++i) {
         const string arg = argv[i];
         if (arg == "--verify") {
             verify = true;
+        } else if (arg == "--csv" || arg == "--input") {
+            if (i + 1 >= argc) { cerr << "Missing value after " << arg << "\n"; return 1; }
+            namedInput = argv[++i];
+        } else if (arg == "--out" || arg == "--output") {
+            if (i + 1 >= argc) { cerr << "Missing value after " << arg << "\n"; return 1; }
+            namedOutput = argv[++i];
         } else if (arg == "--help" || arg == "-h") {
             printUsage(argv[0]);
             return 0;
@@ -5186,6 +5358,14 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (!namedInput.empty()) {
+        if (!positional.empty()) { cerr << "Do not mix named and positional input paths.\n"; return 1; }
+        positional.push_back(namedInput);
+        if (!namedOutput.empty()) positional.push_back(namedOutput);
+    } else if (!namedOutput.empty()) {
+        cerr << "--out requires --csv or --input.\n";
+        return 1;
+    }
     if (positional.empty() || positional.size() > 2) {
         printUsage(argv[0]);
         return 1;
@@ -5194,8 +5374,99 @@ int main(int argc, char **argv) {
     const string inputPath = positional[0];
     const string outputPath = positional.size() == 2 ? positional[1] : makeCfgOutputPath(inputPath);
 
-    InputData data = parseInputCsv(inputPath);
-    SoftAspectReshapeChoice choice = chooseSoftAspectReshapeAndFixedPoint(data, 2);
+    InputData maxData = parseInputCsv(inputPath);
+    if (!maxData.errors.empty()) {
+        ShapeResult emptyShapes;
+        EdgePlacementResult emptyEdge;
+        FullPlacementResult emptyPlacement;
+        ChannelGenerationResult emptyChannels;
+        RoutingGenerationResult emptyRouting;
+        CfgWriteResult emptyCfg;
+        CfgValidationResult emptyValidation;
+        FtResizeResult emptyResize;
+        printHardErrors(maxData, emptyShapes, emptyEdge, emptyPlacement, emptyChannels,
+                        emptyRouting, emptyCfg, emptyValidation, emptyResize);
+        return 2;
+    }
+
+    InputData data;
+    SoftAspectReshapeChoice choice;
+    bool foundOutlineCandidate = false;
+    double bestOutlineScore = 1e300;
+    double bestWidthScale = 1.0;
+    double bestHeightScale = 1.0;
+    double minimumBlockArea = 0.0;
+    for (const Block &b : maxData.blocks) minimumBlockArea += b.area;
+    set<pair<int, int>> triedOutlineSizes;
+
+    auto evaluateOutline = [&](double widthScale, double heightScale) {
+        InputData trialData = maxData;
+        trialData.outline_width = floor(maxData.outline_width * widthScale + EPS);
+        trialData.outline_height = floor(maxData.outline_height * heightScale + EPS);
+        int wi = static_cast<int>(llround(trialData.outline_width));
+        int hi = static_cast<int>(llround(trialData.outline_height));
+        if (!triedOutlineSizes.insert({wi, hi}).second) return;
+        if (trialData.outline_width <= EPS || trialData.outline_height <= EPS) return;
+        // A small whitespace reserve is necessary for channel connectivity. This
+        // cheap filter avoids a full solve for clearly impossible compact outlines.
+        if (trialData.outline_width * trialData.outline_height < minimumBlockArea * 1.03) return;
+        for (const Block &b : trialData.blocks) {
+            if ((b.type == "EDGE" || b.type == "MACRO") &&
+                (b.width > trialData.outline_width + EPS || b.height > trialData.outline_height + EPS)) return;
+        }
+        SoftAspectReshapeChoice trialChoice = chooseSoftAspectReshapeAndFixedPoint(trialData, 2);
+        if (!trialChoice.valid || !fixedPointResultBasicValid(trialChoice.fixed_point)) return;
+        const PlacementRoutingAttempt &attempt = trialChoice.fixed_point.final_attempt;
+        RoutingQualitySummary quality = summarizeRoutingQuality(attempt.channels, attempt.routing);
+        if (quality.unrouted_count != 0 || quality.total_overflow > EPS) return;
+
+        double ftAreaExcess = 0.0;
+        for (size_t i = 0; i < trialData.blocks.size() && i < attempt.placement.placements.size(); ++i) {
+            if (trialData.blocks[i].type != "SOFT" || !attempt.placement.placements[i].placed) continue;
+            const FullBlockPlacement &p = attempt.placement.placements[i];
+            ftAreaExcess += max(0.0, p.width * p.height - trialData.blocks[i].area);
+        }
+        double score = trialData.outline_width * trialData.outline_height +
+                       trialData.alpha * attempt.routing.total_estimated_wirelength +
+                       3.0 * ftAreaExcess;
+        if (!foundOutlineCandidate || score + 1e-4 < bestOutlineScore) {
+            foundOutlineCandidate = true;
+            bestOutlineScore = score;
+            bestWidthScale = trialData.outline_width / maxData.outline_width;
+            bestHeightScale = trialData.outline_height / maxData.outline_height;
+            data = trialData;
+            choice = trialChoice;
+        }
+    };
+
+    // Coarse stage: balanced shrink plus both aspect directions.  Asymmetric
+    // candidates can reduce area without forcing the wirelength penalty caused by
+    // uniform compression.
+    const vector<pair<double, double>> coarseOutlineScales = {
+        {1.00, 1.00}, {0.90, 0.90}, {0.85, 0.85}
+    };
+    for (const auto &scale : coarseOutlineScales) evaluateOutline(scale.first, scale.second);
+
+    // Local aspect refinement around the best coarse shape. Two approximately
+    // area-preserving probes expose width/height tradeoffs while capping the whole
+    // search at five full solves.
+    if (foundOutlineCandidate) {
+        const double step = 0.025;
+        const vector<pair<double, double>> refined = {
+            {bestWidthScale - step, bestHeightScale + step},
+            {bestWidthScale + step, bestHeightScale - step}
+        };
+        for (const auto &scale : refined) {
+            if (scale.first >= 0.80 && scale.first <= 1.0 &&
+                scale.second >= 0.80 && scale.second <= 1.0) {
+                evaluateOutline(scale.first, scale.second);
+            }
+        }
+    }
+    if (!foundOutlineCandidate) {
+        data = maxData;
+        choice = chooseSoftAspectReshapeAndFixedPoint(data, 2);
+    }
     ShapeResult finalShapes = choice.fixed_point.resized_shapes;
     EdgePlacementResult edgePlacement = choice.edge_placement;
     FixedPointFtResult fixedPoint = choice.fixed_point;
@@ -5209,11 +5480,18 @@ int main(int argc, char **argv) {
 
     ChannelGenerationResult channels = fixedPoint.final_attempt.channels;
     RoutingGenerationResult routing = fixedPoint.final_attempt.routing;
+    // Refine only the globally selected outline/placement/routing. Running this
+    // inside every candidate changes selection dynamics and wastes hidden-case
+    // runtime. The refinement itself accepts only shorter, zero-overflow routes
+    // with no increase in aggregate SOFT feedthrough demand.
+    routing = directionalWirelengthRipupReroute(data, fullPlacement, channels, routing);
     CfgWriteResult cfg = writeCfgFile(inputPath, outputPath, data, fullPlacement, channels, routing);
 
     CfgValidationResult validation;
     if (cfg.written) {
-        validation = validateGeneratedCfgFile(cfg.output_path, data);
+        // Validate against the original MAX outline and input constraints; the
+        // selected working outline may be smaller.
+        validation = validateGeneratedCfgFile(cfg.output_path, maxData);
     } else {
         validation.cfg_path = cfg.output_path;
         validation.format_errors.push_back("The cfg file was not written, so it could not be validated.");

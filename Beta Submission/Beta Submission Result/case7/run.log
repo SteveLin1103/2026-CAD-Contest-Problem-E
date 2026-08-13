@@ -1,0 +1,355 @@
+[harness] cwd=<run_dir>/cade0020/case7
+[harness] prefix=['<run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute']
+
+[harness] strategy 0: cmd=['<run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute', '2026 ICCAD_case.case7.csv']
+INPUT: BLK06 should have 4 FT conversion values, found 3.
+INPUT: BLK07 should have 4 FT conversion values, found 3.
+INPUT: BLK08 should have 4 FT conversion values, found 3.
+INPUT: BLK09 should have 4 FT conversion values, found 3.
+INPUT: BLK10 should have 4 FT conversion values, found 3.
+INPUT: BLK11 should have 4 FT conversion values, found 3.
+INPUT: BLK12 should have 4 FT conversion values, found 3.
+PLACEMENT: BLK05 cannot be placed inside outline without overlap. shape=1000x500
+CFG_WRITE: Input parser has errors; cfg not guaranteed valid.
+CFG_WRITE: Placement has errors; cfg not guaranteed valid.
+CFG_GEOMETRY: BLOCK has non-positive size: BLK05
+CFG_GEOMETRY: BLK05 fixed EDGE/MACRO size changed in cfg.
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK11
+CFG_ROUTING: Total routed net_count in cfg does not equal total directed nets in input.
+
+[harness] strategy 1: cmd=['<run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute', '2026 ICCAD_case.case7.csv', 'output.cfg']
+INPUT: BLK06 should have 4 FT conversion values, found 3.
+INPUT: BLK07 should have 4 FT conversion values, found 3.
+INPUT: BLK08 should have 4 FT conversion values, found 3.
+INPUT: BLK09 should have 4 FT conversion values, found 3.
+INPUT: BLK10 should have 4 FT conversion values, found 3.
+INPUT: BLK11 should have 4 FT conversion values, found 3.
+INPUT: BLK12 should have 4 FT conversion values, found 3.
+PLACEMENT: BLK05 cannot be placed inside outline without overlap. shape=1000x500
+CFG_WRITE: Input parser has errors; cfg not guaranteed valid.
+CFG_WRITE: Placement has errors; cfg not guaranteed valid.
+CFG_GEOMETRY: BLOCK has non-positive size: BLK05
+CFG_GEOMETRY: BLK05 fixed EDGE/MACRO size changed in cfg.
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK11
+CFG_ROUTING: Total routed net_count in cfg does not equal total directed nets in input.
+
+[harness] strategy 2: cmd=['<run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute', '2026 ICCAD_case.case7.csv', '<run_dir>/cade0020/case7/output.cfg']
+INPUT: BLK06 should have 4 FT conversion values, found 3.
+INPUT: BLK07 should have 4 FT conversion values, found 3.
+INPUT: BLK08 should have 4 FT conversion values, found 3.
+INPUT: BLK09 should have 4 FT conversion values, found 3.
+INPUT: BLK10 should have 4 FT conversion values, found 3.
+INPUT: BLK11 should have 4 FT conversion values, found 3.
+INPUT: BLK12 should have 4 FT conversion values, found 3.
+PLACEMENT: BLK05 cannot be placed inside outline without overlap. shape=1000x500
+CFG_WRITE: Input parser has errors; cfg not guaranteed valid.
+CFG_WRITE: Placement has errors; cfg not guaranteed valid.
+CFG_GEOMETRY: BLOCK has non-positive size: BLK05
+CFG_GEOMETRY: BLK05 fixed EDGE/MACRO size changed in cfg.
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK01 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK02 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK03 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK04 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK05 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK06 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK07 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK08 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK09 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK11
+CFG_ROUTING: Missing PATH for input connection: BLK10 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK04
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK08
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK11 -> BLK12
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK01
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK02
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK03
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK05
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK06
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK07
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK09
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK10
+CFG_ROUTING: Missing PATH for input connection: BLK12 -> BLK11
+CFG_ROUTING: Total routed net_count in cfg does not equal total directed nets in input.
+
+[harness] strategy 3: cmd=['<run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute', '--csv', '<run_dir>/cade0020/case7/2026 ICCAD_case.case7.csv', '--out', '<run_dir>/cade0020/case7/output.cfg']
+Unknown option: --csv
+Usage:
+  <run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute <input.csv> [output.cfg]
+  <run_dir>/cade0020/case7/EarlyFloorplanning_with_GlobalRoute --verify <input.csv> [output.cfg]
+
+When output.cfg is omitted, the input filename extension is replaced by .cfg.

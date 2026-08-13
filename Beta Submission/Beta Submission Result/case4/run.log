@@ -1,0 +1,5 @@
+[harness] cwd=<run_dir>/cade0020/case4
+[harness] prefix=['<run_dir>/cade0020/case4/EarlyFloorplanning_with_GlobalRoute']
+
+[harness] strategy 0: cmd=['<run_dir>/cade0020/case4/EarlyFloorplanning_with_GlobalRoute', '2026 ICCAD_case.case4.csv']
+[harness] output captured via strategy 0
